@@ -1,156 +1,193 @@
 import React, { useState } from "react";
 import Button from "./Button";
 import Input from "./Input";
+import { Card, CardDescription, CardHeader } from "./Card";
+import EmptyState from "./EmptyState";
+import ListItem from "./ListItem";
+import { usePopover } from "../libs/PopoverContext";
 
-const todosArray = [
-  "watch react tutorials",
-  "practice lesson learnt",
-  "try case study dhdhh",
+const initialTodos = [
+  { id: 1, text: "watch react tutorials" },
+  { id: 2, text: "practice lesson learnt" },
+  { id: 3, text: "try case study" },
 ];
 
 const Todo = () => {
-  const [todo, setTodo] = useState("");
-  const [editingTodo, setEditingTodo] = useState("");
-  const [todos, setTodos] = useState(todosArray);
-  const [isUpdating, setIsUpdating] = useState(true);
-  const [editIndex, setEditIndex] = useState(null);
+  const [todoText, setTodoText] = useState("");
+  const [editingText, setEditingText] = useState("");
+  const [todos, setTodos] = useState(initialTodos);
+  const [editingId, setEditingId] = useState(null);
 
-  const handleTodo = (e) => {
-    setTodo(e.target.value);
-  };
+  // Consume the global toast context
+  const { showPopover } = usePopover();
 
   const addTodo = () => {
-    if (todo !== "") {
-      setTodos([...todos, todo]);
+    const trimmed = todoText.trim();
+    if (!trimmed) return;
+
+    const newTodo = {
+      id: Date.now(),
+      text: trimmed,
+    };
+
+    setTodos((prev) => [...prev, newTodo]);
+    setTodoText("");
+    showPopover("Todo item added successfully!", "success");
+  };
+
+  const removeTodo = (id) => {
+    setTodos((prev) => prev.filter((item) => item.id !== id));
+
+    if (editingId === id) {
+      cancelEdit();
     }
-    setTodo("");
-  };
-  const removeTodo = (todo) => {
-    const newTodos = todos.filter((t, index) => index !== todos.indexOf(todo));
-    setTodos(newTodos);
+
+    showPopover("Todo item deleted successfully!", "danger");
   };
 
-  const editTodo = (index, todo) => {
-    setEditIndex(index);
-    setEditingTodo(todo);
-    setIsUpdating(true);
+  const startEditing = (id, text) => {
+    setEditingId(id);
+    setEditingText(text);
   };
-  const handleEditingTodo = (e) => {
-    setEditingTodo(e.target.value);
-  };
-  const updateTodo = () => {
-    const updateTodo = [...todos];
-    updateTodo[editIndex] = editingTodo;
 
-    setTodos(updateTodo);
-    setIsUpdating(false);
-    setEditIndex(null);
-    setEditingTodo("");
+  const updateTodo = (id) => {
+    const trimmed = editingText.trim();
+    if (!trimmed) return;
+
+    setTodos((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, text: trimmed } : item)),
+    );
+
+    cancelEdit();
+    showPopover("Todo item updated successfully!", "info");
+  };
+
+  const cancelEdit = () => {
+    setEditingId(null);
+    setEditingText("");
   };
 
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 py-8 sm:px-6 lg:py-12">
-      <div className="rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-card sm:p-6">
-        {/* Header */}
-        <div className="mb-6">
-          <h1 className="text-2xl font-bold tracking-tight">Todo List</h1>
+    <Card>
+      {/* Header */}
+      <CardHeader className="pb-2">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <h2 className="text-lg font-semibold tracking-tight">Todo List</h2>
+            <CardDescription className="mt-1">
+              Keep track of your tasks and stay organized.
+            </CardDescription>
+          </div>
 
-          <p className="mt-1 text-sm text-muted-foreground">
-            Keep track of your tasks and stay organized.
-          </p>
+          {todos.length > 0 && (
+            <span className="hidden shrink-0 rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground sm:inline-flex">
+              {todos.length} {todos.length === 1 ? "task" : "tasks"}
+            </span>
+          )}
         </div>
+      </CardHeader>
 
-        {/* Add Todo */}
-        <div className="mb-6 flex flex-col gap-3 sm:flex-row">
+      {/* Add Todo */}
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="flex-1">
           <Input
             type="text"
             id="todo"
             name="todo"
             placeholder="Add a new todo..."
-            value={todo}
-            handleChange={handleTodo}
+            value={todoText}
+            handleChange={(e) => setTodoText(e.target.value)}
           />
-
-          <Button value="Add Todo" handleClick={addTodo} />
         </div>
 
-        {/* Todo List */}
-        {todos.length > 0 ? (
-          <ul className="space-y-3">
-            {todos.map((todo, index) => {
-              const isEditing = isUpdating && editIndex === index;
+        <Button value="Add" handleClick={addTodo} />
+      </div>
 
-              return (
-                <li
-                  key={index}
-                  className="rounded-xl border border-border bg-muted/40 p-3 transition-colors hover:bg-muted/70"
-                >
-                  {isEditing ? (
-                    /* Editing State */
-                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+      {/* Todo List */}
+      {todos.length > 0 ? (
+        <ul className="space-y-3">
+          {todos.map(({ id, text }) => {
+            const isEditing = editingId === id;
+
+            return (
+              <ListItem key={id}>
+                {isEditing ? (
+                  /* Editing State */
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                    <div className="flex-1">
                       <Input
                         type="text"
-                        id={`todo-${index}`}
-                        name={`todo-${index}`}
+                        id={`todo-${id}`}
+                        name={`todo-${id}`}
                         placeholder="Update todo..."
-                        value={editingTodo}
-                        handleChange={handleEditingTodo}
+                        value={editingText}
+                        handleChange={(e) => setEditingText(e.target.value)}
                       />
-
-                      <Button value="Update" handleClick={updateTodo} />
                     </div>
-                  ) : (
-                    /* Normal State */
-                    <div className="flex items-center gap-3">
-                      {/* Todo Text */}
-                      <span className="min-w-0 flex-1 break-words text-sm font-medium text-foreground">
-                        {todo}
-                      </span>
 
-                      {/* Actions */}
-                      <div className="flex shrink-0 items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => editTodo(index, todo)}
-                          className="rounded-lg bg-destructive/10 px-3 py-1.5 text-xs 
-                          hover:text-destructive-foreground font-medium text-destructive transition hover:bg-destructive/80"
-                        >
-                          Edit
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => removeTodo(todo)}
-                          className="flex h-8 w-8 items-center justify-center rounded-lg bg-destructive/10 text-sm font-bold text-destructive transition hover:bg-destructive hover:text-destructive-foreground"
-                          aria-label={`Delete ${todo}`}
-                        >
-                          ×
-                        </button>
-                      </div>
+                    <div className="flex items-center gap-2">
+                      <Button
+                        value="Update"
+                        handleClick={() => updateTodo(id)}
+                      />
+                      <button
+                        type="button"
+                        onClick={cancelEdit}
+                        className="rounded-lg border border-border bg-background px-3 py-2 text-xs font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground"
+                      >
+                        Cancel
+                      </button>
                     </div>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        ) : (
-          /* Empty State */
-          <div className="rounded-xl border border-dashed border-border px-6 py-10 text-center">
-            <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
-              ✓
-            </div>
+                  </div>
+                ) : (
+                  /* Normal State */
+                  <div className="flex items-center gap-3">
+                    {/* Task Indicator */}
+                    <div
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary"
+                      aria-hidden="true"
+                    >
+                      <span className="h-2 w-2 rounded-full bg-current" />
+                    </div>
 
-            <h2 className="text-sm font-semibold text-foreground">
-              No todos yet
-            </h2>
+                    {/* Todo Text */}
+                    <span className="min-w-0 flex-1 break-words text-sm font-medium text-foreground">
+                      {text}
+                    </span>
 
-            <p className="mt-1 text-sm text-muted-foreground">
-              Add your first task above to get started.
-            </p>
-          </div>
-        )}
-      </div>
-    </div>
+                    {/* Actions */}
+                    <div className="flex shrink-0 items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => startEditing(id, text)}
+                        className="rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition hover:bg-muted"
+                      >
+                        Edit
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => removeTodo(id)}
+                        className="rounded-lg bg-destructive/10 px-3 py-1.5 text-xs font-medium text-destructive transition hover:bg-destructive hover:text-destructive-foreground"
+                        aria-label={`Delete ${text}`}
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </ListItem>
+            );
+          })}
+        </ul>
+      ) : (
+        /* Empty State */
+        <EmptyState
+          header="No todos yet"
+          description="Add your first task above to get started."
+        />
+      )}
+    </Card>
   );
 };
 

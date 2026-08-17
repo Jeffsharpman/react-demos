@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 
 const ThemeToggle = () => {
   const [isDark, setIsDark] = useState(() => {
-    return document.documentElement.classList.contains("dark");
+    const theme = localStorage.getItem("isDark");
+    return theme ? theme : false;
   });
 
   useEffect(() => {
@@ -10,6 +11,10 @@ const ThemeToggle = () => {
   }, [isDark]);
 
   const toggleTheme = () => {
+    localStorage.setItem(
+      "isDark",
+      document.documentElement.classList.contains("dark"),
+    );
     setIsDark((prev) => !prev);
   };
 
