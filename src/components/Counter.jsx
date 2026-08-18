@@ -1,28 +1,35 @@
-import React, { useState } from "react";
+import React, { useReducer, useState } from "react";
 import Button from "./Button";
 import { Card, CardDescription, CardHeader } from "./Card";
 import { usePopover } from "../libs/PopoverContext";
+import { initialState, reducer } from "../libs/CounterReducer";
 
 const Counter = () => {
-  const [count, setCount] = useState(0);
+  // const [count, setCount] = useState(0);
   const [action, setAction] = useState("");
+
+  const [state, dispatch] = useReducer(reducer, initialState)
+  const count = state.count;
 
   const { showPopover } = usePopover();
 
   const handleIncrement = () => {
-    setCount((prev) => prev + 1);
+    // setCount((prev) => prev + 1);
+    dispatch({type: 'increment'})
     setAction("increased");
     showPopover("Counter Increased successfully!", "success");
   };
 
   const handleDecrement = () => {
-    setCount((prev) => prev - 1);
+    // setCount((prev) => prev - 1);
+    dispatch({ type: "decrement" });
     setAction("decreased");
     showPopover("Counter Decreased successfully!", "warning");
   };
 
   const handleReset = () => {
-    setCount(0);
+    // setCount(0);
+    dispatch({ type: "reset" });
     setAction("reset");
     showPopover("Counter Reset successfully!", "danger");
   };

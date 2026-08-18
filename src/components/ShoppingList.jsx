@@ -1,14 +1,26 @@
 import React, { useState } from "react";
 import { Card, CardDescription, CardHeader } from "./Card";
 import EmptyState from "./EmptyState";
-import ListItem from "./ListItem";
+import ShoppingListItem from "./ShoppingListItem";
 import Input from "./Input";
 import Button from "./Button";
 import { usePopover } from "../libs/PopoverContext";
 
 const initialShoppingList = [
-  { id: 1, name: "Groceries", quantity: 2, date: "2026-02-10" },
-  { id: 2, name: "Drinks", quantity: 2, date: "2026-03-05" },
+  {
+    id: 1,
+    name: "Groceries",
+    quantity: 2,
+    date: "2026-02-10",
+    completed: false,
+  },
+  {
+    id: 2,
+    name: "Drinks",
+    quantity: 2,
+    date: "2026-03-05",
+    completed: true,
+  },
 ];
 
 const ShoppingList = () => {
@@ -23,10 +35,11 @@ const ShoppingList = () => {
   const [isUpdating, setIsUpdating] = useState(false);
   const [isEditingId, setIsEditingId] = useState(null);
 
-  // Consume global toast context
+  // Consume global popover context
   const { showPopover } = usePopover();
 
-  const addShoppingList = () => {
+  const addShoppingList = (e) => {
+    if (e) e.preventDefault();
     const name = inputName.trim();
     const quantity = Number(inputQuantity);
 
@@ -37,9 +50,10 @@ const ShoppingList = () => {
       name,
       quantity,
       date: new Date().toISOString(),
+      completed: false,
     };
 
-    setShoppingList((prev) => [...prev, newShoppingList]);
+    setShoppingList((prev) => [newShoppingList, ...prev]);
     setInputName("");
     setInputQuantity("");
     showPopover("Shopping item added successfully!", "success");
@@ -73,6 +87,22 @@ const ShoppingList = () => {
     showPopover("Shopping item deleted successfully!", "danger");
   };
 
+  const toggleComplete = (id) => {
+    setShoppingList((prev) =>
+      prev.map((item) => {
+        if (item.id === id) {
+          const updatedStatus = !item.completed;
+          showPopover(
+            `Marked "${item.name}" as ${updatedStatus ? "completed" : "pending"}`,
+            "info",
+          );
+          return { ...item, completed: updatedStatus };
+        }
+        return item;
+      }),
+    );
+  };
+
   const editList = (id, name, quantity) => {
     setIsEditingId(id);
     setIsUpdating(true);
@@ -87,34 +117,39 @@ const ShoppingList = () => {
     setEditInputQuantity("");
   };
 
+  const completedCount = shoppingList.filter((i) => i.completed).length;
+
   return (
-    <Card>
-      <CardHeader className="pb-2">
+    <Card className="mx-auto w-full max-w-2xl border-border bg-card text-card-foreground shadow-card">
+      <CardHeader className="pb-4">
         <div className="flex items-center justify-between gap-4">
           <div>
-            <h2 className="text-lg font-semibold tracking-tight">
+            <h2 className="text-lg font-bold tracking-tight text-foreground sm:text-xl">
               Shopping List
             </h2>
-            <CardDescription className="mt-1">
+            <CardDescription className="mt-1 text-xs text-muted-foreground">
               Keep track of your shopping list and stay organized.
             </CardDescription>
           </div>
 
           {shoppingList.length > 0 && (
-            <span className="hidden rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground sm:inline-flex">
-              {shoppingList.length}{" "}
-              {shoppingList.length === 1 ? "item" : "items"}
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/50 px-3 py-1 text-xs font-semibold text-muted-foreground">
+              <span className="font-mono text-primary">{completedCount}</span>/
+              <span className="font-mono">{shoppingList.length}</span> Done
             </span>
           )}
         </div>
       </CardHeader>
 
       {/* Add Form */}
-      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end">
+      <form
+        onSubmit={addShoppingList}
+        className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end"
+      >
         <div className="flex-1">
           <label
             htmlFor="shopping-item"
-            className="mb-2 block text-sm font-medium text-foreground"
+            className="mb-1.5 block text-xs font-medium text-muted-foreground"
           >
             Product
           </label>
@@ -131,7 +166,7 @@ const ShoppingList = () => {
         <div className="sm:w-32">
           <label
             htmlFor="shopping-quantity"
-            className="mb-2 block text-sm font-medium text-foreground"
+            className="mb-1.5 block text-xs font-medium text-muted-foreground"
           >
             Quantity
           </label>
@@ -146,128 +181,43 @@ const ShoppingList = () => {
           />
         </div>
 
-        <Button value="Add" handleClick={addShoppingList} />
-      </div>
+        <Button
+          value="Add"
+          handleClick={addShoppingList}
+          disabled={
+            !inputName.trim() || !inputQuantity || Number(inputQuantity) < 1
+          }
+        />
+      </form>
 
-      {/* List */}
+      {/* Shopping List Items */}
       {shoppingList.length > 0 ? (
         <ul className="space-y-3">
-          {shoppingList.map(({ id, name, quantity, date }) => {
-            const isEditing = isUpdating && isEditingId === id;
+          {shoppingList.map((item) => {
+            const isEditing = isUpdating && isEditingId === item.id;
 
             return (
-              <ListItem key={id}>
-                {isEditing ? (
-                  <div className="space-y-3">
-                    <div className="flex flex-col gap-3 sm:flex-row">
-                      <div className="flex-1">
-                        <label
-                          htmlFor={`edit-name-${id}`}
-                          className="mb-2 block text-xs font-medium text-muted-foreground"
-                        >
-                          Product
-                        </label>
-                        <Input
-                          type="text"
-                          id={`edit-name-${id}`}
-                          name={`edit-name-${id}`}
-                          value={editInputName}
-                          handleChange={(e) =>
-                            setEditInputName(e.target.value)
-                          }
-                          placeholder="Update product..."
-                        />
-                      </div>
-
-                      <div className="sm:w-32">
-                        <label
-                          htmlFor={`edit-quantity-${id}`}
-                          className="mb-2 block text-xs font-medium text-muted-foreground"
-                        >
-                          Quantity
-                        </label>
-                        <Input
-                          type="number"
-                          id={`edit-quantity-${id}`}
-                          name={`edit-quantity-${id}`}
-                          min="1"
-                          value={editInputQuantity}
-                          handleChange={(e) =>
-                            setEditInputQuantity(e.target.value)
-                          }
-                          placeholder="Qty"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="flex gap-2">
-                      <Button
-                        value="Update"
-                        handleClick={() => updateShoppingList(id)}
-                      />
-                      <button
-                        type="button"
-                        onClick={cancelList}
-                        className="rounded-lg border border-border px-3 py-2 text-sm font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground"
-                      >
-                        Cancel
-                      </button>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-3">
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-sm font-semibold text-primary">
-                          {name.charAt(0).toUpperCase()}
-                        </div>
-
-                        <div className="min-w-0">
-                          <h3 className="truncate text-sm font-semibold text-foreground">
-                            {name}
-                          </h3>
-                          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-                            <span>
-                              Quantity:{" "}
-                              <span className="font-medium text-foreground">
-                                {quantity}
-                              </span>
-                            </span>
-                            <span className="hidden h-1 w-1 rounded-full bg-muted-foreground/50 sm:block" />
-                            <span>
-                              {new Date(date).toLocaleDateString()}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex shrink-0 items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => editList(id, name, quantity)}
-                        className="rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition hover:bg-muted"
-                      >
-                        Edit
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => deleteShoppingList(id)}
-                        className="rounded-lg bg-destructive/10 px-3 py-1.5 text-xs font-medium text-destructive transition hover:bg-destructive hover:text-destructive-foreground"
-                      >
-                        Delete
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </ListItem>
+              <ShoppingListItem
+                key={item.id}
+                item={item} // <-- Must pass item here
+                isEditing={isEditing}
+                editInputName={editInputName}
+                setEditInputName={setEditInputName}
+                editInputQuantity={editInputQuantity}
+                setEditInputQuantity={setEditInputQuantity}
+                onUpdate={updateShoppingList}
+                onCancel={cancelList}
+                onEdit={editList}
+                onDelete={deleteShoppingList}
+                onToggleComplete={toggleComplete}
+              />
             );
           })}
         </ul>
       ) : (
         <EmptyState
           header="No Shopping List yet"
-          description="Add your first Shopping List above to get started."
+          description="Add your first shopping item above to get started."
         />
       )}
     </Card>

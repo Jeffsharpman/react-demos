@@ -6,19 +6,7 @@ const Button = ({ value, handleClick }) => {
       type="button"
       onClick={handleClick}
       className="
-        w-full rounded-lg
-        bg-primary
-        px-4 py-2.5
-        text-sm font-semibold
-        text-primary-foreground
-        transition-all duration-200
-        hover:brightness-95
-        active:scale-[0.98]
-        focus-visible:outline-none
-        focus-visible:ring-2
-        focus-visible:ring-primary
-        focus-visible:ring-offset-2
-        sm:w-fit
+        rounded-lg border border-border bg-primary px-3.5 py-1.5 text-xs font-semibold text-primary-foreground transition-all hover:bg-accent hover:text-foreground active:scale-95
       "
     >
       {value}

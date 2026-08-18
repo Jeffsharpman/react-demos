@@ -1,6 +1,6 @@
 import React from 'react'
 
-const ProfileCard = ({profile}) => {
+const ProfileCard = ({ profile }) => {
   return (
     <div className="overflow-hidden rounded-2xl border border-border bg-background shadow-sm">
       {profile ? (

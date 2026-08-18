@@ -3,6 +3,7 @@ import Input from "./Input";
 import Button from "./Button";
 import { Card, CardDescription, CardHeader } from "./Card";
 import ProfileCard from "./ProfileCard";
+import { usePopover } from "../libs/PopoverContext";
 
 const Form = () => {
   const [inputName, setInputName] = useState("");
@@ -11,6 +12,8 @@ const Form = () => {
 
   const [profile, setProfile] = useState(null);
   const [error, setError] = useState(null);
+  
+  const { showPopover } = usePopover();
 
   const handleSubmit = () => {
     const name = inputName.trim();
@@ -37,6 +40,7 @@ const Form = () => {
       email,
       age,
     });
+    showPopover('Profile created Successfully', 'success')
   };
 
   return (

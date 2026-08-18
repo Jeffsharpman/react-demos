@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
+import { usePopover } from "../libs/PopoverContext";
 
 const ThemeToggle = () => {
   const [isDark, setIsDark] = useState(() => {
     const theme = localStorage.getItem("isDark");
     return theme ? theme : false;
   });
+  const { showPopover } = usePopover();
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", isDark);
@@ -16,6 +18,7 @@ const ThemeToggle = () => {
       document.documentElement.classList.contains("dark"),
     );
     setIsDark((prev) => !prev);
+    showPopover(`theme was changed to ${isDark ? "Dark" : "Light"} mode`, `${isDark ? "warning" : "info"}`);
   };
 
   return (
