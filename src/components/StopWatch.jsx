@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Card, CardDescription, CardHeader } from "./Card";
-import {usePopover} from '../libs/PopoverContext'
+import { usePopover } from "../libs/PopoverContext";
+import { Timer, Play, Pause, Flag, RotateCcw, History } from "lucide-react";
 
 const StopWatch = () => {
   const [time, setTime] = useState(0);
@@ -12,10 +13,8 @@ const StopWatch = () => {
 
   useEffect(() => {
     if (isRunning) {
-      // const startTime = Date.now() - time;
       timerRef.current = setInterval(() => {
-        // setTime(Date.now() - startTime);
-        setTime((prev) => prev + 1);
+        setTime((prev) => prev + 10);
       }, 10); // 10ms tick rate for millisecond tracking
     } else {
       clearInterval(timerRef.current);
@@ -25,10 +24,11 @@ const StopWatch = () => {
   }, [isRunning]);
 
   const toggleTimer = () => {
-    setIsRunning(!isRunning);
+    const nextState = !isRunning;
+    setIsRunning(nextState);
     showPopover(
-      `Timer is ${isRunning ? "Paused" : "Running"}`,
-      `${isRunning ? "warning" : "success"}`,
+      `Timer is ${nextState ? "Running" : "Paused"}`,
+      nextState ? "success" : "warning",
     );
   };
 
@@ -43,7 +43,7 @@ const StopWatch = () => {
     setIsRunning(false);
     setTime(0);
     setLaps([]);
-    showPopover('Timer was Reset', 'danger');
+    showPopover("Timer was Reset", "danger");
   };
 
   const formatTime = (timeInMs) => {
@@ -63,27 +63,33 @@ const StopWatch = () => {
   const { minutes, seconds, ms } = formatTime(time);
 
   return (
-    <Card className="mx-auto w-full max-w-md border-border bg-card text-card-foreground shadow-card">
-      <CardHeader className="pb-2">
+    <Card className="mx-auto w-full max-w-md border-border bg-card/90 backdrop-blur-xl text-card-foreground shadow-2xl rounded-3xl p-6 sm:p-8">
+      {/* Header */}
+      <CardHeader className="p-0 pb-6">
         <div className="flex items-center justify-between gap-4">
           <div>
-            <h2 className="text-lg font-bold tracking-tight text-foreground sm:text-xl">
-              Stopwatch
+            <span className="mb-2 inline-block rounded-full border border-primary/20 bg-primary/10 px-4 py-1 text-[10px] font-black uppercase tracking-[0.3em] text-primary shadow-[0_0_20px_-5px_var(--color-primary)]">
+              Utility
+            </span>
+            <h2 className="text-xl font-black uppercase tracking-tight text-foreground italic sm:text-2xl">
+              Stopwatch.
             </h2>
-            <CardDescription className="mt-1 text-xs text-muted-foreground"></CardDescription>
+            <CardDescription className="mt-1 text-xs uppercase tracking-wider opacity-80">
+              Precise time tracking and interval logging.
+            </CardDescription>
           </div>
 
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+            className={`inline-flex items-center gap-2 rounded-2xl border px-3.5 py-1.5 text-xs font-black uppercase tracking-widest backdrop-blur-md transition-all ${
               isRunning
-                ? "bg-primary/10 text-primary border border-primary/30"
-                : "bg-muted text-muted-foreground border border-border"
+                ? "border-primary/40 bg-primary/10 text-primary shadow-[0_0_15px_-5px_var(--color-primary)]"
+                : "border-border bg-card/60 text-muted-foreground"
             }`}
           >
             <span
-              className={`h-1.5 w-1.5 rounded-full ${
+              className={`h-2 w-2 rounded-full ${
                 isRunning
-                  ? "bg-primary shadow-[0_0_8px_var(--color-primary)] animate-pulse"
+                  ? "bg-primary shadow-[0_0_10px_var(--color-primary)] animate-pulse"
                   : "bg-muted-foreground"
               }`}
             />
@@ -93,70 +99,85 @@ const StopWatch = () => {
       </CardHeader>
 
       {/* Timer Display */}
-      <div className="my-6 flex items-baseline justify-center gap-1 rounded-2xl border border-border bg-background py-8 text-center shadow-inner">
-        <span className="font-mono text-5xl font-black tracking-tight text-foreground sm:text-6xl">
+      <div className="my-6 flex items-baseline justify-center gap-1 rounded-3xl border border-border bg-card/60 backdrop-blur-md py-10 text-center shadow-inner">
+        <span className="font-mono text-5xl font-black italic tracking-tighter text-foreground sm:text-6xl">
           {minutes}:{seconds}
         </span>
-        <span className="font-mono text-2xl font-bold text-primary sm:text-3xl">
+        <span className="font-mono text-2xl font-black italic tracking-tighter text-primary sm:text-3xl">
           .{ms}
         </span>
       </div>
 
       {/* Control Buttons */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2.5">
         <button
           type="button"
           onClick={toggleTimer}
-          className={`flex-1 rounded-xl px-4 py-3 text-sm font-bold transition-all duration-300 ${
+          className={`flex flex-1 items-center justify-center gap-2 rounded-2xl px-5 py-3.5 text-xs font-black uppercase tracking-widest transition-all duration-300 cursor-pointer active:scale-95 shadow-lg ${
             isRunning
-              ? "bg-warning text-warning-foreground hover:brightness-95 hover:shadow-[0_0_15px_color-mix(in_srgb,var(--color-warning)_25%,transparent)]"
-              : "bg-primary text-primary-foreground hover:brightness-95 hover:shadow-[0_0_20px_color-mix(in_srgb,var(--color-primary)_25%,transparent)]"
+              ? "border border-amber-500/30 bg-amber-500/10 text-amber-500 hover:bg-amber-500/20 shadow-amber-500/10"
+              : "border border-primary/30 bg-primary text-primary-foreground hover:brightness-110 shadow-primary/25"
           }`}
         >
-          {isRunning ? "Pause" : "Start"}
+          {isRunning ? (
+            <>
+              <Pause className="h-4 w-4" />
+              <span>Pause</span>
+            </>
+          ) : (
+            <>
+              <Play className="h-4 w-4 fill-current" />
+              <span>Start</span>
+            </>
+          )}
         </button>
 
         <button
           type="button"
           onClick={recordLap}
           disabled={!isRunning}
-          className="rounded-xl border border-border bg-background px-4 py-3 text-sm font-semibold text-foreground transition-all duration-200 hover:bg-accent disabled:opacity-40 disabled:cursor-not-allowed"
+          className="flex items-center justify-center gap-2 rounded-2xl border border-border bg-card/60 px-5 py-3.5 text-xs font-black uppercase tracking-widest text-foreground backdrop-blur-md transition-all duration-300 hover:bg-muted hover:border-primary/30 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
         >
-          Lap
+          <Flag className="h-4 w-4 text-muted-foreground" />
+          <span>Lap</span>
         </button>
 
         <button
           type="button"
           onClick={resetTimer}
           disabled={time === 0 && laps.length === 0}
-          className="rounded-xl bg-destructive/10 px-4 py-3 text-sm font-semibold text-destructive transition-all duration-200 hover:bg-destructive hover:text-destructive-foreground disabled:opacity-40 disabled:cursor-not-allowed"
+          className="flex items-center justify-center gap-2 rounded-2xl border border-destructive/20 bg-destructive/10 px-5 py-3.5 text-xs font-black uppercase tracking-widest text-destructive backdrop-blur-md transition-all duration-300 hover:bg-destructive hover:text-destructive-foreground active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
         >
-          Reset
+          <RotateCcw className="h-4 w-4" />
+          <span>Reset</span>
         </button>
       </div>
 
       {/* Laps Section */}
       {laps.length > 0 && (
-        <div className="mt-6 border-t border-border pt-4">
-          <div className="mb-3 flex items-center justify-between text-xs font-semibold text-muted-foreground">
-            <span>Lap History</span>
-            <span className="rounded-md bg-muted px-2 py-0.5 font-mono text-[10px]">
+        <div className="mt-8 border-t border-border pt-6">
+          <div className="mb-4 flex items-center justify-between text-xs font-black uppercase tracking-widest text-muted-foreground">
+            <div className="flex items-center gap-2">
+              <History className="h-4 w-4" />
+              <span>Lap History</span>
+            </div>
+            <span className="rounded-xl border border-border bg-card/60 px-3 py-1 font-mono text-[10px] text-primary">
               {laps.length} {laps.length === 1 ? "lap" : "laps"}
             </span>
           </div>
 
-          <ul className="max-h-44 space-y-2 overflow-y-auto pr-1">
+          <ul className="max-h-48 space-y-2.5 overflow-y-auto pr-1">
             {laps.map((lapTime, index) => {
               const lapFormatted = formatTime(lapTime);
               return (
                 <li
                   key={index}
-                  className="flex items-center justify-between rounded-lg border border-border/50 bg-muted/40 px-3.5 py-2 text-xs font-medium"
+                  className="flex items-center justify-between rounded-2xl border border-border/60 bg-card/60 backdrop-blur-md px-4 py-3 text-xs font-black uppercase tracking-wider transition-all hover:border-primary/30"
                 >
-                  <span className="text-muted-foreground">
+                  <span className="text-muted-foreground italic">
                     Lap {laps.length - index}
                   </span>
-                  <span className="font-mono font-bold text-foreground">
+                  <span className="font-mono font-black tracking-tight text-foreground">
                     {lapFormatted.minutes}:{lapFormatted.seconds}.
                     <span className="text-primary">{lapFormatted.ms}</span>
                   </span>

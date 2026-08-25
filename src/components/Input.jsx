@@ -7,15 +7,20 @@ const Input = ({
   placeholder,
   value,
   handleChange,
+  min,
+  className = "",
 }) => {
   const inputProps = {
     type,
     id,
     name,
     placeholder,
-    className:
-      "w-full rounded-lg border border-input bg-background px-3 py-2.5 text-sm text-foreground outline-none transition placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/20",
+    className: `w-full rounded-2xl border border-border bg-card/60 px-4 py-3 text-xs font-medium uppercase tracking-wider text-foreground placeholder:text-muted-foreground placeholder:opacity-60 outline-none backdrop-blur-md transition-all duration-300 focus:border-primary/60 focus:bg-card focus:ring-4 focus:ring-primary/15 shadow-sm ${className}`,
   };
+
+  if (min !== undefined) {
+    inputProps.min = min;
+  }
 
   // Only make the input controlled when value is provided
   if (value !== undefined) {

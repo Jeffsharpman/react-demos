@@ -35,7 +35,7 @@ const StatusSharePrompt = () => {
           <div className="relative flex h-64 w-full max-w-xs items-center justify-center">
             {/* Left Card (Daniel's Story) */}
             <div
-              className="absolute left-3 top-2 z-10 flex h-52 w-32 -rotate-[10deg] translate-x-2 flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-cover bg-center p-3 shadow-2xl transition-transform duration-300 hover:-rotate-[12deg]"
+              className="absolute left-3 top-2 z-10 flex h-52 w-32 rotate-[-10deg] translate-x-2 flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-cover bg-center p-3 shadow-2xl transition-transform duration-300 hover:-rotate-12"
               style={{
                 backgroundImage: `linear-gradient(to bottom, rgba(0,0,0,0.3), rgba(0,0,0,0.85)), url('https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80')`,
               }}
@@ -58,7 +58,7 @@ const StatusSharePrompt = () => {
 
             {/* Right Card (Friend Photo Story) */}
             <div
-              className="absolute right-3 top-2 z-10 flex h-52 w-32 rotate-[10deg] -translate-x-2 flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-cover bg-center p-3 shadow-2xl transition-transform duration-300 hover:rotate-[12deg]"
+              className="absolute right-3 top-2 z-10 flex h-52 w-32 rotate-10 -translate-x-2 flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-cover bg-center p-3 shadow-2xl transition-transform duration-300 hover:rotate-12"
               style={{
                 backgroundImage: `linear-gradient(to bottom, rgba(0,0,0,0.2), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80')`,
               }}

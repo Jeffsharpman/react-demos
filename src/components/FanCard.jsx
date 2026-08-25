@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { ArrowUpRight } from "lucide-react";
 
 const STACK_DATA = [
   {
@@ -51,48 +52,39 @@ const FanCard = () => {
   };
 
   return (
-    <section className="relative mx-auto w-full max-w-2xl overflow-hidden rounded-3xl border border-white/10 bg-[#121011] px-4 py-12 text-white shadow-2xl sm:px-10 sm:py-16">
+    <section className="relative mx-auto w-full max-w-2xl overflow-hidden rounded-3xl border border-border bg-card/90 backdrop-blur-xl px-4 py-12 text-foreground shadow-2xl sm:px-10 sm:py-16">
       {/* Background Ambient Glow */}
-      <div className="pointer-events-none absolute -top-24 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-amber-600/15 blur-3xl" />
+      <div className="pointer-events-none absolute -top-24 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-primary/10 blur-[120px]" />
 
       {/* Heading */}
       <div className="relative z-10 mx-auto max-w-xl text-center">
-        <span className="mb-3 inline-block rounded-full border border-white/10 bg-white/5 px-3.5 py-1 text-xs font-semibold tracking-widest text-gray-400 uppercase">
+        <span className="mb-3 inline-block rounded-full border border-primary/20 bg-primary/10 px-4 py-1 text-[10px] font-black uppercase tracking-[0.3em] text-primary shadow-[0_0_20px_-5px_var(--color-primary)]">
           Interactive Stack
         </span>
-        <h1 className="text-5xl font-extrabold tracking-tight sm:text-6xl">
-          Card{" "}
-          <span className="bg-gradient-to-r from-cyan-400 via-sky-300 to-indigo-400 bg-clip-text text-transparent">
-            Slider
-          </span>
-        </h1>
+        <h2 className="text-3xl font-black uppercase tracking-tighter italic sm:text-4xl text-foreground">
+          Card <span className="text-primary italic">Slider</span>
+        </h2>
       </div>
 
       {/* Stacked Fan Card Container */}
-      <div className="relative mx-auto mt-16 h-[430px] w-full max-w-[340px]">
+      <div className="relative mx-auto mt-14 h-110 w-full max-w-85">
         {STACK_DATA.map((card, index) => {
-          // Calculate relative position in ring (0 = front, 1, 2, 3 = stack depth)
           const total = STACK_DATA.length;
           const offset = (index - activeIndex + total) % total;
 
-          // Define fan transformation parameters based on card stack depth
           let transformStyles = "";
           if (offset === 0) {
-            // Active Front Card
             transformStyles =
-              "z-30 rotate-0 scale-100 opacity-100 shadow-[0_25px_50px_rgba(0,0,0,0.6)] cursor-pointer hover:-translate-y-2 hover:scale-[1.02] border-cyan-500/30";
+              "z-30 rotate-0 scale-100 opacity-100 shadow-2xl cursor-pointer hover:-translate-y-2 hover:scale-[1.02] border-primary/40 bg-card";
           } else if (offset === 1) {
-            // Second Card
             transformStyles =
-              "z-20 rotate-[-4deg] scale-[0.96] -translate-x-2 -translate-y-1 opacity-85 shadow-[0_20px_40px_rgba(0,0,0,0.45)] border-white/10 hover:opacity-95";
+              "z-20 rotate-[-4deg] scale-[0.96] -translate-x-2 -translate-y-1 opacity-85 shadow-xl border-border bg-card/90 hover:opacity-95";
           } else if (offset === 2) {
-            // Third Card
             transformStyles =
-              "z-10 rotate-[-8deg] scale-[0.92] -translate-x-4 -translate-y-2 opacity-65 shadow-[0_15px_35px_rgba(0,0,0,0.35)] border-white/10";
+              "z-10 rotate-[-8deg] scale-[0.92] -translate-x-4 -translate-y-2 opacity-65 shadow-lg border-border bg-card/80";
           } else {
-            // Back Card
             transformStyles =
-              "z-0 rotate-[-12deg] scale-[0.88] -translate-x-6 -translate-y-3 opacity-45 shadow-[0_10px_25px_rgba(0,0,0,0.25)] border-white/10";
+              "z-0 rotate-[-12deg] scale-[0.88] -translate-x-6 -translate-y-3 opacity-45 shadow-md border-border bg-card/70";
           }
 
           return (
@@ -102,59 +94,48 @@ const FanCard = () => {
                 offset === 0 ? cycleNext() : setCardActive(index)
               }
               aria-label={`Select ${card.title} card`}
-              className={`absolute inset-0 flex flex-col justify-between overflow-hidden rounded-[24px] border bg-[#151921] p-7 text-white transition-all duration-500 ease-out ${transformStyles}`}
+              className={`absolute inset-0 flex flex-col justify-between overflow-hidden rounded-[28px] border p-7 text-foreground transition-all duration-500 ease-out ${transformStyles}`}
             >
               {/* Internal Accent Glow */}
               <div
-                className={`pointer-events-none absolute -top-16 -right-16 h-48 w-48 rounded-full bg-gradient-to-br ${card.accentGlow} blur-2xl`}
+                className={`pointer-events-none absolute -top-16 -right-16 h-48 w-48 rounded-full bg-linear-to-br ${card.accentGlow} blur-2xl`}
               />
 
               {/* Card Header */}
               <div className="relative z-10 flex items-center justify-between">
                 <span
-                  className={`rounded-lg border px-3 py-1 font-mono text-xs font-bold ${card.badgeColor}`}
+                  className={`rounded-xl border px-3 py-1 font-mono text-xs font-black ${card.badgeColor}`}
                 >
                   {card.id}
                 </span>
-                <span className="text-xs font-semibold uppercase tracking-wider text-gray-400">
+                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground opacity-80">
                   {card.category}
                 </span>
               </div>
 
               {/* Card Content */}
-              <div className="relative z-10 my-auto pt-6">
-                <h3 className="text-3xl font-extrabold tracking-tight text-white">
+              <div className="relative z-10 my-auto pt-4">
+                <h3 className="text-3xl font-black uppercase tracking-tight text-foreground italic">
                   {card.title}
                 </h3>
-                <p className="mt-4 text-sm leading-relaxed text-gray-300">
+                <p className="mt-3 text-xs font-medium uppercase tracking-wider text-muted-foreground leading-relaxed opacity-90">
                   {card.description}
                 </p>
               </div>
 
               {/* Card Footer Arrow Indicator */}
-              <div className="relative z-10 flex items-center justify-between border-t border-white/10 pt-4">
-                <span className="text-xs font-medium text-gray-400">
+              <div className="relative z-10 flex items-center justify-between border-t border-border pt-4">
+                <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground opacity-70">
                   {offset === 0 ? "Click to next" : "Click to inspect"}
                 </span>
                 <div
-                  className={`flex h-10 w-10 items-center justify-center rounded-full transition-transform duration-300 ${
+                  className={`flex h-10 w-10 items-center justify-center rounded-2xl transition-all duration-300 ${
                     offset === 0
-                      ? "bg-cyan-500 text-slate-950 shadow-lg shadow-cyan-500/30 hover:scale-110"
-                      : "bg-white/5 text-gray-400"
+                      ? "bg-primary text-primary-foreground shadow-lg shadow-primary/30 hover:scale-110"
+                      : "bg-muted text-muted-foreground border border-border"
                   }`}
                 >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 20 20"
-                    fill="currentColor"
-                    className="h-5 w-5"
-                  >
-                    <path
-                      fillRule="evenodd"
-                      d="M5.22 14.78a.75.75 0 001.06 0l7.22-7.22v5.69a.75.75 0 001.5 0v-8.25a.75.75 0 00-.75-.75h-8.25a.75.75 0 000 1.5h5.69l-7.22 7.22a.75.75 0 000 1.06z"
-                      clipRule="evenodd"
-                    />
-                  </svg>
+                  <ArrowUpRight className="h-4 w-4" />
                 </div>
               </div>
             </article>
@@ -163,7 +144,7 @@ const FanCard = () => {
       </div>
 
       {/* Progress Dots & Instruction */}
-      <div className="relative z-10 mt-12 flex flex-col items-center gap-3">
+      <div className="relative z-10 mt-10 flex flex-col items-center gap-3">
         <div className="flex items-center gap-2">
           {STACK_DATA.map((_, i) => (
             <button
@@ -171,15 +152,15 @@ const FanCard = () => {
               type="button"
               onClick={() => setCardActive(i)}
               aria-label={`Go to slide ${i + 1}`}
-              className={`h-2.5 rounded-full transition-all duration-300 ${
+              className={`h-2 rounded-full transition-all duration-300 ${
                 i === activeIndex
-                  ? "w-8 bg-cyan-400"
-                  : "w-2.5 bg-white/20 hover:bg-white/40"
+                  ? "w-8 bg-primary shadow-[0_0_10px_var(--color-primary)]"
+                  : "w-2 bg-border hover:bg-muted-foreground/40"
               }`}
             />
           ))}
         </div>
-        <p className="text-xs font-semibold tracking-[0.2em] text-gray-400 uppercase">
+        <p className="text-[10px] font-black tracking-[0.25em] text-muted-foreground uppercase opacity-75">
           Click active card or dots to cycle
         </p>
       </div>

@@ -1,5 +1,7 @@
 import { useState } from "react";
+import { Link, NavLink } from "react-router-dom";
 import ThemeToggle from "./ThemeToggle";
+import { Menu, X, Terminal, Cpu, Zap } from "lucide-react";
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -9,149 +11,161 @@ const Navbar = () => {
   };
 
   const links = [
-    { name: "Home", href: "#", active: true },
-    { name: "About", href: "#about" },
-    { name: "Contact", href: "#contact" },
+    { name: "Home", to: "/" },
+    { name: "About", to: "/about" },
+    { name: "Skills", to: "/skills" },
+    { name: "Projects", to: "/projects" },
+    { name: "Contact", to: "/contact" },
   ];
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border bg-background/95 text-foreground backdrop-blur-xl">
-      {/* Navbar */}
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:h-20 lg:px-8">
-        {/* Logo */}
-        <a
-          href="#"
-          className="group flex items-center"
+    <header className="sticky top-0 z-50 w-full border-b border-border/80 bg-background/80 text-foreground backdrop-blur-2xl transition-all duration-300">
+      {/* Top Cybernetic Indicator Line */}
+      <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-primary to-transparent opacity-80 shadow-[0_0_12px_var(--color-primary)]" />
+
+      {/* Navbar Container */}
+      <div className="mx-auto flex h-18 max-w-7xl items-center justify-between px-4 sm:px-6 lg:h-22 lg:px-8">
+        {/* Futuristic Brand Logo */}
+        <Link
+          to="/"
+          className="group relative flex items-center gap-3 p-1 rounded-2xl transition-all duration-300"
           aria-label="Sharpman Home"
         >
-          <span className="text-xl font-black tracking-[-0.04em] sm:text-2xl">
-            <span className="text-primary">SHARP</span>
-            <span className="text-foreground">MAN</span>
-          </span>
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-primary/40 bg-primary/10 text-primary shadow-[0_0_15px_-3px_var(--color-primary)] transition-transform duration-300 group-hover:scale-105 group-hover:rotate-6">
+            <Cpu className="h-5 w-5 animate-pulse" />
+          </div>
 
-          <span className="ml-2 h-1.5 w-1.5 rounded-full bg-primary shadow-[0_0_10px_var(--color-primary)] transition-all duration-300 group-hover:scale-150" />
-        </a>
+          <div className="flex flex-col">
+            <span className="text-lg font-black italic tracking-tighter sm:text-xl flex items-center gap-1">
+              <span className="text-primary drop-shadow-[0_0_10px_var(--color-primary)]">
+                SHARP
+              </span>
+              <span className="text-foreground">MAN</span>
+              <span className="text-primary text-xs font-mono">.SYS</span>
+            </span>
+            <span className="text-[9px] font-mono tracking-[0.25em] text-muted-foreground uppercase opacity-80">
+              [v2.6 ONLINE]
+            </span>
+          </div>
+
+          <span className="absolute -bottom-1 left-3 h-0.5 w-6 bg-primary shadow-[0_0_8px_var(--color-primary)] transition-all duration-300 group-hover:w-full" />
+        </Link>
 
         {/* Desktop Navigation */}
         <nav className="hidden md:flex md:items-center">
-          <ul className="flex items-center gap-1">
+          <ul className="flex items-center gap-3 rounded-2xl border border-border/60 bg-card/40 backdrop-blur-xl p-1.5 shadow-xl">
             {links.map((link) => (
               <li key={link.name}>
-                <a
-                  href={link.href}
-                  className={`relative block rounded-lg px-4 py-2 text-sm font-medium transition-all duration-300 ${
-                    link.active
-                      ? "text-primary"
-                      : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-                  }`}
+                <NavLink
+                  to={link.to}
+                  className={({ isActive }) =>
+                    `relative flex items-center gap-2 rounded-xl px-4 py-2 text-[10px] font-black uppercase tracking-[0.2em] transition-all duration-300 ${
+                      isActive
+                        ? "text-primary bg-primary/15 border border-primary/30 shadow-[0_0_20px_-5px_var(--color-primary)]"
+                        : "text-muted-foreground hover:bg-muted/60 hover:text-foreground border border-transparent"
+                    }`
+                  }
                 >
-                  {link.name}
-
-                  {link.active && (
-                    <span className="absolute bottom-1 left-1/2 h-0.5 w-5 -translate-x-1/2 rounded-full bg-primary shadow-[0_0_8px_var(--color-primary)]" />
+                  {({ isActive }) => (
+                    <>
+                      {isActive && (
+                        <Zap className="h-3 w-3 text-primary animate-bounce" />
+                      )}
+                      {link.name}
+                    </>
                   )}
-                </a>
+                </NavLink>
               </li>
             ))}
           </ul>
         </nav>
 
-        {/* Desktop CTA */}
-        <a
-          href="#contact"
-          className="hidden rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-all duration-300 hover:brightness-95 hover:shadow-[0_0_20px_color-mix(in_srgb,var(--color-primary)_25%,transparent)] md:block"
-        >
-          Get Started
-        </a>
+        {/* Right Action Cluster */}
+        <div className="flex items-center gap-3">
+          {/* Theme Toggle */}
+          <ThemeToggle />
 
-        {/* Theme Toggle */}
-        <ThemeToggle />
+          {/* Desktop Cyber CTA */}
+          <Link
+            to="/contact"
+            className="hidden relative group overflow-hidden rounded-2xl border border-primary/40 bg-primary px-6 py-3 text-[10px] font-black uppercase tracking-[0.25em] text-primary-foreground shadow-[0_0_25px_-5px_var(--color-primary)] transition-all duration-300 hover:scale-105 hover:shadow-[0_0_35px_var(--color-primary)] md:flex items-center gap-2 active:scale-95"
+          >
+            <span className="absolute inset-0 bg-white/20 translate-y-full transition-transform duration-300 group-hover:translate-y-0" />
+            <Terminal className="h-3.5 w-3.5 relative z-10" />
+            <span className="relative z-10">Initialize</span>
+          </Link>
 
-        {/* Mobile Menu Button */}
-        <button
-          type="button"
-          onClick={toggleMenu}
-          className={`flex h-10 w-10 items-center justify-center rounded-lg border transition-all duration-300 md:hidden ${
-            isMenuOpen
-              ? "border-primary/40 bg-primary/10 text-primary"
-              : "border-border bg-muted text-muted-foreground hover:border-primary/40 hover:text-primary"
-          }`}
-          aria-label={isMenuOpen ? "Close menu" : "Open menu"}
-          aria-expanded={isMenuOpen}
-        >
-          {isMenuOpen ? (
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              className="h-5 w-5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2}
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M6 18L18 6M6 6l12 12"
-              />
-            </svg>
-          ) : (
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              className="h-5 w-5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2}
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M4 6h16M4 12h16M4 18h16"
-              />
-            </svg>
-          )}
-        </button>
+          {/* Mobile Menu Button */}
+          <button
+            type="button"
+            onClick={toggleMenu}
+            className={`flex h-11 w-11 items-center justify-center rounded-2xl border transition-all duration-300 md:hidden backdrop-blur-xl ${
+              isMenuOpen
+                ? "border-primary bg-primary/15 text-primary shadow-[0_0_20px_-5px_var(--color-primary)] rotate-90"
+                : "border-border bg-card/60 text-muted-foreground hover:border-primary/50 hover:text-primary"
+            }`}
+            aria-label={isMenuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={isMenuOpen}
+          >
+            {isMenuOpen ? (
+              <X className="h-5 w-5" />
+            ) : (
+              <Menu className="h-5 w-5" />
+            )}
+          </button>
+        </div>
       </div>
 
-      {/* Mobile Menu */}
+      {/* Mobile Menu Cyber Dropdown */}
       <div
-        className={`border-t border-border bg-background md:hidden ${
+        className={`border-t border-border/60 bg-card/95 backdrop-blur-2xl md:hidden overflow-hidden ${
           isMenuOpen
-            ? "max-h-[500px] opacity-100"
-            : "pointer-events-none max-h-0 overflow-hidden opacity-0"
+            ? "max-h-125 opacity-100"
+            : "max-h-0 opacity-0 pointer-events-none"
         } transition-all duration-300 ease-in-out`}
       >
-        <nav className="px-4 py-4 sm:px-6">
-          <ul className="flex flex-col gap-2">
+        <nav className="px-5 py-6 space-y-4">
+          <ul className="flex flex-col gap-2.5">
             {links.map((link) => (
               <li key={link.name}>
-                <a
-                  href={link.href}
+                <NavLink
+                  to={link.to}
                   onClick={() => setIsMenuOpen(false)}
-                  className={`flex items-center justify-between rounded-xl px-4 py-3.5 text-sm font-medium transition-all duration-200 ${
-                    link.active
-                      ? "bg-primary/10 text-primary"
-                      : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-                  }`}
+                  className={({ isActive }) =>
+                    `flex items-center justify-between rounded-2xl px-5 py-4 text-xs font-black uppercase tracking-[0.25em] transition-all duration-200 ${
+                      isActive
+                        ? "bg-primary/15 text-primary border border-primary/30 shadow-[0_0_20px_-5px_var(--color-primary)]"
+                        : "text-muted-foreground bg-card/40 hover:bg-muted hover:text-foreground border border-border/80"
+                    }`
+                  }
                 >
-                  <span>{link.name}</span>
-
-                  {link.active && (
-                    <span className="h-1.5 w-1.5 rounded-full bg-primary shadow-[0_0_8px_var(--color-primary)]" />
+                  {({ isActive }) => (
+                    <>
+                      <span className="flex items-center gap-2">
+                        {isActive && (
+                          <Zap className="h-3.5 w-3.5 text-primary" />
+                        )}
+                        {link.name}
+                      </span>
+                      {isActive && (
+                        <span className="h-2 w-2 rounded-full bg-primary shadow-[0_0_10px_var(--color-primary)] animate-pulse" />
+                      )}
+                    </>
                   )}
-                </a>
+                </NavLink>
               </li>
             ))}
           </ul>
 
           {/* Mobile CTA */}
-          <a
-            href="#contact"
+          <Link
+            to="/contact"
             onClick={() => setIsMenuOpen(false)}
-            className="mt-3 flex w-full items-center justify-center rounded-xl bg-primary px-4 py-3.5 text-sm font-bold text-primary-foreground transition-all duration-300 hover:brightness-95 hover:shadow-[0_0_20px_color-mix(in_srgb,var(--color-primary)_25%,transparent)]"
+            className="flex w-full items-center justify-center gap-2 rounded-2xl border border-primary/40 bg-primary px-5 py-4 text-xs font-black uppercase tracking-[0.25em] text-primary-foreground shadow-[0_0_20px_-5px_var(--color-primary)] transition-all duration-300 active:scale-95"
           >
-            Get Started
-          </a>
+            <Terminal className="h-4 w-4" />
+            Initialize Connection
+          </Link>
         </nav>
       </div>
     </header>

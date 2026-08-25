@@ -5,6 +5,7 @@ import ShoppingListItem from "./ShoppingListItem";
 import Input from "./Input";
 import Button from "./Button";
 import { usePopover } from "../libs/PopoverContext";
+import { ShoppingCart } from "lucide-react";
 
 const initialShoppingList = [
   {
@@ -120,36 +121,41 @@ const ShoppingList = () => {
   const completedCount = shoppingList.filter((i) => i.completed).length;
 
   return (
-    <Card className="mx-auto w-full max-w-2xl border-border bg-card text-card-foreground shadow-card">
-      <CardHeader className="pb-4">
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <h2 className="text-lg font-bold tracking-tight text-foreground sm:text-xl">
-              Shopping List
+    <Card className="mx-auto w-full max-w-2xl border-border bg-card/90 backdrop-blur-xl text-card-foreground shadow-2xl rounded-3xl p-6 sm:p-8">
+      {/* Header section */}
+      <div className="mb-8 flex items-center justify-between gap-4">
+        <div>
+          <span className="mb-2 inline-block rounded-full border border-primary/20 bg-primary/10 px-4 py-1 text-[10px] font-black uppercase tracking-[0.3em] text-primary shadow-[0_0_20px_-5px_var(--color-primary)]">
+            Inventory
+          </span>
+          <CardHeader className="p-0">
+            <h2 className="text-xl font-black uppercase tracking-tight text-foreground italic sm:text-2xl">
+              Shopping List.
             </h2>
-            <CardDescription className="mt-1 text-xs text-muted-foreground">
-              Keep track of your shopping list and stay organized.
-            </CardDescription>
-          </div>
-
-          {shoppingList.length > 0 && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/50 px-3 py-1 text-xs font-semibold text-muted-foreground">
-              <span className="font-mono text-primary">{completedCount}</span>/
-              <span className="font-mono">{shoppingList.length}</span> Done
-            </span>
-          )}
+          </CardHeader>
+          <CardDescription className="mt-1 text-xs uppercase tracking-wider opacity-80">
+            Keep track of your purchases and stay organized.
+          </CardDescription>
         </div>
-      </CardHeader>
+
+        {shoppingList.length > 0 && (
+          <span className="inline-flex items-center gap-1.5 rounded-2xl border border-primary/20 bg-primary/10 px-4 py-2 text-xs font-black uppercase tracking-wider text-primary shadow-[0_0_15px_-5px_var(--color-primary)]">
+            <ShoppingCart className="w-3.5 h-3.5" />
+            <span>{completedCount}</span>/<span>{shoppingList.length}</span>{" "}
+            Done
+          </span>
+        )}
+      </div>
 
       {/* Add Form */}
       <form
         onSubmit={addShoppingList}
-        className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end"
+        className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end border-b border-border pb-6"
       >
-        <div className="flex-1">
+        <div className="flex-1 space-y-2">
           <label
             htmlFor="shopping-item"
-            className="mb-1.5 block text-xs font-medium text-muted-foreground"
+            className="text-xs font-black uppercase tracking-wider text-muted-foreground"
           >
             Product
           </label>
@@ -163,10 +169,10 @@ const ShoppingList = () => {
           />
         </div>
 
-        <div className="sm:w-32">
+        <div className="sm:w-36 space-y-2">
           <label
             htmlFor="shopping-quantity"
-            className="mb-1.5 block text-xs font-medium text-muted-foreground"
+            className="text-xs font-black uppercase tracking-wider text-muted-foreground"
           >
             Quantity
           </label>
@@ -182,8 +188,9 @@ const ShoppingList = () => {
         </div>
 
         <Button
-          value="Add"
+          value="Add Item"
           handleClick={addShoppingList}
+          variant="primary"
           disabled={
             !inputName.trim() || !inputQuantity || Number(inputQuantity) < 1
           }
@@ -192,14 +199,14 @@ const ShoppingList = () => {
 
       {/* Shopping List Items */}
       {shoppingList.length > 0 ? (
-        <ul className="space-y-3">
+        <ul className="space-y-3.5">
           {shoppingList.map((item) => {
             const isEditing = isUpdating && isEditingId === item.id;
 
             return (
               <ShoppingListItem
                 key={item.id}
-                item={item} // <-- Must pass item here
+                item={item}
                 isEditing={isEditing}
                 editInputName={editInputName}
                 setEditInputName={setEditInputName}

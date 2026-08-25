@@ -5,30 +5,25 @@ import { usePopover } from "../libs/PopoverContext";
 import { initialState, reducer } from "../libs/CounterReducer";
 
 const Counter = () => {
-  // const [count, setCount] = useState(0);
   const [action, setAction] = useState("");
-
-  const [state, dispatch] = useReducer(reducer, initialState)
+  const [state, dispatch] = useReducer(reducer, initialState);
   const count = state.count;
 
   const { showPopover } = usePopover();
 
   const handleIncrement = () => {
-    // setCount((prev) => prev + 1);
-    dispatch({type: 'increment'})
+    dispatch({ type: "increment" });
     setAction("increased");
     showPopover("Counter Increased successfully!", "success");
   };
 
   const handleDecrement = () => {
-    // setCount((prev) => prev - 1);
     dispatch({ type: "decrement" });
     setAction("decreased");
     showPopover("Counter Decreased successfully!", "warning");
   };
 
   const handleReset = () => {
-    // setCount(0);
     dispatch({ type: "reset" });
     setAction("reset");
     showPopover("Counter Reset successfully!", "danger");
@@ -38,21 +33,21 @@ const Counter = () => {
     switch (action) {
       case "increased":
         return (
-          <CardDescription className="text-primary">
+          <CardDescription className="text-primary font-bold">
             Counter increased by 1
           </CardDescription>
         );
 
       case "decreased":
         return (
-          <CardDescription className="text-muted-foreground">
+          <CardDescription className="text-muted-foreground font-bold">
             Counter decreased by 1
           </CardDescription>
         );
 
       case "reset":
         return (
-          <CardDescription className="text-muted-foreground">
+          <CardDescription className="text-muted-foreground font-bold">
             Counter was reset
           </CardDescription>
         );
@@ -70,31 +65,27 @@ const Counter = () => {
     <Card>
       {/* Header */}
       <div className="mb-8 text-center">
-        <CardHeader className="pb-2">
-          <div className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-            Counter
-          </div>
-        </CardHeader>
-
+        <span className="mb-2 inline-block rounded-full border border-primary/20 bg-primary/10 px-4 py-1 text-[10px] font-black uppercase tracking-[0.3em] text-primary shadow-[0_0_20px_-5px_var(--color-primary)]">
+          State Module
+        </span>
+        <CardHeader>Live Counter.</CardHeader>
         <Message />
       </div>
 
       {/* Counter Display */}
       <div className="mb-8 flex justify-center">
-        <div className="flex h-32 w-32 items-center justify-center rounded-2xl border border-border bg-muted/40 shadow-sm">
-          <span className="text-5xl font-bold tracking-tight text-foreground">
+        <div className="flex h-36 w-36 items-center justify-center rounded-3xl border border-border bg-muted/40 shadow-xl backdrop-blur-md">
+          <span className="text-6xl font-black italic tracking-tighter text-foreground">
             {count}
           </span>
         </div>
       </div>
 
       {/* Controls */}
-      <div className="grid grid-cols-3 gap-2 sm:gap-3">
-        <Button value="−" handleClick={handleDecrement} />
-
-        <Button value="Reset" handleClick={handleReset} />
-
-        <Button value="+" handleClick={handleIncrement} />
+      <div className="grid grid-cols-3 gap-3">
+        <Button value="−" handleClick={handleDecrement} variant="warning" />
+        <Button value="Reset" handleClick={handleReset} variant="destructive" />
+        <Button value="+" handleClick={handleIncrement} variant="primary" />
       </div>
     </Card>
   );

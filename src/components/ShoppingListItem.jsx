@@ -1,6 +1,7 @@
 import React from "react";
 import Input from "./Input";
 import Button from "./Button";
+import { Check, Edit2, Trash2, X } from "lucide-react";
 
 const ShoppingListItem = ({
   item = {},
@@ -21,20 +22,20 @@ const ShoppingListItem = ({
 
   return (
     <li
-      className={`rounded-xl border transition-all duration-200 ${
+      className={`rounded-3xl border transition-all duration-300 backdrop-blur-xl ${
         completed
-          ? "border-border/50 bg-muted/20 opacity-75"
-          : "border-border bg-muted/40 hover:bg-muted/70"
-      } p-3 sm:p-4`}
+          ? "border-border/30 bg-card/40 opacity-60"
+          : "border-border/60 bg-card/80 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/5"
+      } p-4 sm:p-5`}
     >
       {isEditing ? (
-        <div className="space-y-3">
-          {/* Mobile-first stacked inputs -> side-by-side on sm screens */}
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-            <div className="flex-1">
+        <div className="space-y-4">
+          {/* Edit Inputs */}
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
+            <div className="flex-1 space-y-2">
               <label
                 htmlFor={`edit-name-${id}`}
-                className="mb-1 block text-xs font-medium text-muted-foreground"
+                className="text-xs font-black uppercase tracking-wider text-muted-foreground"
               >
                 Product
               </label>
@@ -48,10 +49,10 @@ const ShoppingListItem = ({
               />
             </div>
 
-            <div className="w-full sm:w-28">
+            <div className="w-full sm:w-36 space-y-2">
               <label
                 htmlFor={`edit-quantity-${id}`}
-                className="mb-1 block text-xs font-medium text-muted-foreground"
+                className="text-xs font-black uppercase tracking-wider text-muted-foreground"
               >
                 Quantity
               </label>
@@ -67,59 +68,53 @@ const ShoppingListItem = ({
             </div>
           </div>
 
-          {/* Full-width buttons on small viewports for touch ergonomics */}
-          <div className="flex items-center gap-2 pt-1 sm:justify-start">
+          {/* Edit Action Buttons */}
+          <div className="flex items-center gap-2.5 pt-1">
             <div className="flex-1 sm:flex-none">
-              <Button value="Update" handleClick={() => onUpdate(id)} />
+              <Button
+                value="Update"
+                handleClick={() => onUpdate(id)}
+                variant="primary"
+              />
             </div>
             <button
               type="button"
               onClick={onCancel}
-              className="flex-1 rounded-lg border border-border px-4 py-2.5 text-xs font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground sm:flex-none sm:py-2"
+              className="flex flex-1 sm:flex-none items-center justify-center gap-2 rounded-2xl border border-border bg-card/60 px-5 py-3 text-xs font-black uppercase tracking-widest text-muted-foreground backdrop-blur-md transition-all hover:bg-muted hover:text-foreground cursor-pointer"
             >
-              Cancel
+              <X className="h-4 w-4" />
+              <span>Cancel</span>
             </button>
           </div>
         </div>
       ) : (
-        <div className="flex items-center justify-between gap-2.5 sm:gap-4">
+        <div className="flex items-center justify-between gap-3 sm:gap-4">
           {/* Main info row: Checkbox, Avatar, Title/Details */}
-          <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
+          <div className="flex min-w-0 flex-1 items-center gap-3.5">
             {onToggleComplete && (
               <button
                 type="button"
                 onClick={() => onToggleComplete(id)}
-                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md border transition-all duration-200 active:scale-95 ${
+                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-xl border transition-all duration-300 cursor-pointer active:scale-95 ${
                   completed
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-input bg-background hover:border-primary/50"
+                    ? "border-primary bg-primary text-primary-foreground shadow-[0_0_12px_var(--color-primary)]"
+                    : "border-border bg-card/60 text-transparent hover:border-primary/50"
                 }`}
                 aria-label={
                   completed ? "Mark as incomplete" : "Mark as complete"
                 }
               >
-                {completed && (
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    className="h-4 w-4"
-                    viewBox="0 0 20 20"
-                    fill="currentColor"
-                  >
-                    <path
-                      fillRule="evenodd"
-                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                      clipRule="evenodd"
-                    />
-                  </svg>
-                )}
+                <Check
+                  className={`h-4 w-4 stroke-[3] ${completed ? "opacity-100" : "opacity-0"}`}
+                />
               </button>
             )}
 
             <div
-              className={`hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg text-xs font-bold transition-colors xs:flex ${
+              className={`hidden h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-xs font-black italic tracking-tighter transition-all sm:flex ${
                 completed
-                  ? "bg-muted text-muted-foreground"
-                  : "bg-primary/10 text-primary"
+                  ? "bg-muted/40 text-muted-foreground border border-border/40"
+                  : "bg-primary/10 text-primary border border-primary/30 shadow-md shadow-primary/10"
               }`}
             >
               {name ? name.charAt(0).toUpperCase() : "?"}
@@ -127,24 +122,24 @@ const ShoppingListItem = ({
 
             <div className="min-w-0 flex-1">
               <h3
-                className={`truncate text-sm font-semibold transition-all ${
+                className={`truncate text-xs font-black uppercase tracking-wider transition-all italic ${
                   completed
-                    ? "text-muted-foreground line-through"
+                    ? "text-muted-foreground line-through opacity-70"
                     : "text-foreground"
                 }`}
               >
                 {name}
               </h3>
-              <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
+              <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
                 <span>
-                  Qty:{" "}
-                  <span className="font-medium text-foreground">
+                  QTY:{" "}
+                  <span className="font-mono text-primary font-black">
                     {quantity}
                   </span>
                 </span>
                 {date && (
                   <>
-                    <span className="h-1 w-1 rounded-full bg-muted-foreground/40" />
+                    <span className="h-1 w-1 rounded-full bg-border" />
                     <span>{new Date(date).toLocaleDateString()}</span>
                   </>
                 )}
@@ -152,23 +147,27 @@ const ShoppingListItem = ({
             </div>
           </div>
 
-          {/* Action buttons styled with touch-friendly dimensions */}
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          {/* Action buttons */}
+          <div className="flex shrink-0 items-center gap-2">
             {!completed && (
               <button
                 type="button"
                 onClick={() => onEdit(id, name, quantity)}
-                className="rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs font-semibold text-foreground transition-all hover:bg-accent active:scale-95 sm:px-3"
+                className="flex items-center gap-1.5 rounded-2xl border border-border bg-card/60 px-3.5 py-2 text-[10px] font-black uppercase tracking-widest text-foreground backdrop-blur-md transition-all hover:bg-muted hover:border-primary/30 active:scale-95 cursor-pointer"
+                aria-label="Edit item"
               >
-                Edit
+                <Edit2 className="h-3.5 w-3.5 text-muted-foreground" />
+                <span className="hidden sm:inline">Edit</span>
               </button>
             )}
             <button
               type="button"
               onClick={() => onDelete(id)}
-              className="rounded-lg bg-destructive/10 px-2.5 py-1.5 text-xs font-semibold text-destructive transition-all hover:bg-destructive hover:text-destructive-foreground active:scale-95 sm:px-3"
+              className="flex items-center gap-1.5 rounded-2xl border border-destructive/20 bg-destructive/10 px-3.5 py-2 text-[10px] font-black uppercase tracking-widest text-destructive backdrop-blur-md transition-all hover:bg-destructive hover:text-destructive-foreground active:scale-95 cursor-pointer"
+              aria-label="Delete item"
             >
-              Delete
+              <Trash2 className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Delete</span>
             </button>
           </div>
         </div>
