@@ -21,7 +21,7 @@ const Navbar = () => {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/80 bg-background/80 text-foreground backdrop-blur-2xl transition-all duration-300">
       {/* Top Cybernetic Indicator Line */}
-      <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-primary to-transparent opacity-80 shadow-[0_0_12px_var(--color-primary)]" />
+      <div className="absolute top-0 left-0 right-0 h-0.5 bg-linear-to-r from-transparent via-primary to-transparent opacity-80 shadow-[0_0_12px_var(--color-primary)]" />
 
       {/* Navbar Container */}
       <div className="mx-auto flex h-18 max-w-7xl items-center justify-between px-4 sm:px-6 lg:h-22 lg:px-8">

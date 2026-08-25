@@ -10,10 +10,17 @@ import CoffeeCard from "../components/CoffeeCard";
 import FanCard from "../components/FanCard";
 import StatusSharePrompt from "../components/StatusSharePrompt";
 import TestimonialCarousel from "../components/TestimonialCarousel";
+import MarkdownEditor from "../components/MarkdownEditor";
 import { ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
 
 // Define your dashboard views as a list of objects with titles, badges, and components
 const dashboardItems = [
+  {
+    id: "markdown-editor",
+    title: "Markdown & HTML Previewer",
+    badge: "Editor",
+    component: <MarkdownEditor />,
+  },
   {
     id: "form",
     title: "User Registration",
@@ -62,7 +69,7 @@ const dashboardItems = [
     title: "Client Testimonials",
     badge: "Carousel",
     component: <TestimonialCarousel />,
-  }
+  },
 ];
 
 const Home = () => {

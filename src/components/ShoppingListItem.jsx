@@ -105,7 +105,7 @@ const ShoppingListItem = ({
                 }
               >
                 <Check
-                  className={`h-4 w-4 stroke-[3] ${completed ? "opacity-100" : "opacity-0"}`}
+                  className={`h-4 w-4 stroke-3 ${completed ? "opacity-100" : "opacity-0"}`}
                 />
               </button>
             )}
